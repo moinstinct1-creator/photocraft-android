@@ -38,9 +38,12 @@ jobs:
 
       - name: Android SDK packages (platform 35, build-tools 35, NDK r27)
         run: |
-          set -euo pipefail
+          set -eu
+          # no pipefail here: `yes` gets SIGPIPE when sdkmanager stops reading
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
-            "platforms;android-35" "build-tools;35.0.0" "ndk;$NDK_VERSION" > /dev/null
+            "platforms;android-35" "build-tools;35.0.0" "ndk;$NDK_VERSION" > /dev/null || true
+          test -d "$ANDROID_HOME/ndk/$NDK_VERSION"
+          test -d "$ANDROID_HOME/build-tools/35.0.0"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
       - uses: dtolnay/rust-toolchain@stable
