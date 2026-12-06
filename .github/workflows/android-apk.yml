@@ -72,6 +72,9 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/photocraft-release.p12"
           echo "PHOTOCRAFT_KEYSTORE_FILE=$RUNNER_TEMP/photocraft-release.p12" >> "$GITHUB_ENV"
 
+      - name: Make the Gradle wrapper executable
+        run: chmod +x apps/photocraft-android/android/gradlew apps/photocraft-android/build.sh
+
       - name: Build the APK
         env:
           PHOTOCRAFT_KEYSTORE_PASSWORD: ${{ secrets.PHOTOCRAFT_KEYSTORE_PASSWORD }}
