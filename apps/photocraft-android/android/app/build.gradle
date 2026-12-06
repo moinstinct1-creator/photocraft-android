@@ -27,6 +27,22 @@ android {
     namespace 'ai.storyteller.photocraft'
     compileSdk 35
 
+    // This fork's own stable release key. The four values come from the build environment
+    // (GitHub Actions secrets in .github/workflows/android-apk.yml). Without them the release
+    // build stays debug-signed, so a plain local apps/photocraft-android/build.sh still works.
+    def releaseKeystoreFile = System.getenv('PHOTOCRAFT_KEYSTORE_FILE')
+
+    signingConfigs {
+        if (releaseKeystoreFile) {
+            release {
+                storeFile file(releaseKeystoreFile)
+                storePassword System.getenv('PHOTOCRAFT_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('PHOTOCRAFT_KEY_ALIAS')
+                keyPassword System.getenv('PHOTOCRAFT_KEY_PASSWORD')
+            }
+        }
+    }
+
     defaultConfig {
         applicationId 'ai.storyteller.photocraft'
         minSdk 26
@@ -42,9 +58,9 @@ android {
         release {
             // GameActivity calls into Java by name from native code: keep every class as is.
             minifyEnabled false
-            // A prototype: signed with the debug key so it installs as is. Sign with your own
-            // key for distribution (see README.md).
-            signingConfig signingConfigs.debug
+            // Signed with this fork's stable release key when the environment supplies one, so
+            // every build from this fork updates over the previous one; debug-signed otherwise.
+            signingConfig releaseKeystoreFile ? signingConfigs.release : signingConfigs.debug
         }
     }
 
